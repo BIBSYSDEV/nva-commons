@@ -3,6 +3,9 @@ plugins {
 }
 
 nva {
+    java {
+        languageVersion = 25
+    }
     pmd {
         analyzeTests = false
         excludedRules = [
