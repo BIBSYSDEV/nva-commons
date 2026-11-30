@@ -18,6 +18,7 @@ public record OrganizationIdentifier(@JsonValue String value) implements UriIden
       "Organization identifier must be four dot separated numbers!";
   private static final String MISSING_ORGANIZATION_IDENTIFIER_EXCEPTION =
       "Organization identifier cannot be blank!";
+  private static final char UNIT_SEPARATOR = '.';
 
   public OrganizationIdentifier {
     if (StringUtils.isBlank(value)) {
@@ -37,6 +38,15 @@ public record OrganizationIdentifier(@JsonValue String value) implements UriIden
     return UriIdentifier.identifierFrom(uri, ORGANIZATION_PATH)
         .map(OrganizationIdentifier::new)
         .orElseThrow(() -> new IllegalArgumentException(INVALID_ORGANIZATION_IDENTIFIER_EXCEPTION));
+  }
+
+  /**
+   * The number of the Cristin institution the organization belongs to: the first of its four
+   * numbers, as 185 for the University of Oslo's top unit 185.90.0.0. Cristin's own institution
+   * identifiers (cristin_institution_id) are these numbers.
+   */
+  public String institutionNumber() {
+    return value.substring(0, value.indexOf(UNIT_SEPARATOR));
   }
 
   private static boolean isCristinOrganizationNumber(String value) {

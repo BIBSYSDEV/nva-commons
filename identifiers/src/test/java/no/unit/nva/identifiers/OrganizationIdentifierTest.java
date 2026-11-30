@@ -15,6 +15,7 @@ import java.net.URI;
 import nva.commons.core.paths.UriWrapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class OrganizationIdentifierTest {
@@ -97,6 +98,13 @@ class OrganizationIdentifierTest {
       })
   void shouldThrowExceptionWhenValueIsNotCristinOrganizationNumber(String value) {
     assertThrows(IllegalArgumentException.class, () -> new OrganizationIdentifier(value));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"185.90.0.0, 185", "20754.0.0.0, 20754", "194.63.10.0, 194", "0.0.0.0, 0"})
+  void shouldGiveTheInstitutionNumberAsTheFirstOfTheFourNumbers(
+      String value, String institutionNumber) {
+    assertEquals(institutionNumber, new OrganizationIdentifier(value).institutionNumber());
   }
 
   @Test
