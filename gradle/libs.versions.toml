@@ -26,6 +26,7 @@ jena = { strictly = '6.3.0' }
 jupiter = { strictly = '6.1.3' }
 lambda-log4j = { strictly = '1.6.5' }
 log4j = { strictly = '2.26.1' }
+lucene = { strictly = '10.4.0' }
 mockito = { strictly = '5.24.0' }
 nexus-publish = { require = '2.0.0' }
 nva-language = { strictly = '1.2.5' }
@@ -94,8 +95,13 @@ jena-core = { group = 'org.apache.jena', name = 'jena-core', version.ref = 'jena
 jena-fuseki = { group = 'org.apache.jena', name = 'jena-fuseki-main', version.ref = 'jena' }
 jena-fuseki-server = { group = 'org.apache.jena', name = 'jena-fuseki-server', version.ref = 'jena' }
 jena-shacl = { group = 'org.apache.jena', name = 'jena-shacl', version.ref = 'jena'}
+lucene-core = { group = 'org.apache.lucene', name = 'lucene-core', version.ref = 'lucene' }
+lucene-join = { group = 'org.apache.lucene', name = 'lucene-join', version.ref = 'lucene' }
 nva-language = { group = 'com.github.bibsysdev', name = 'nva-language', version.ref = 'nva-language' }
 opencsv = { group = 'com.opencsv', name = 'opencsv', version.ref = 'opencsv' }
+opensearch = { group = 'org.opensearch', name = 'opensearch', version.ref = 'opensearch-server' }
+opensearch-core = { group = 'org.opensearch', name = 'opensearch-core', version.ref = 'opensearch-server' }
+opensearch-x-content = { group = 'org.opensearch', name = 'opensearch-x-content', version.ref = 'opensearch-server' }
 resilience4j-bom = { group = 'io.github.resilience4j', name = 'resilience4j-bom', version.ref = 'resilience4j' }
 resilience4j-all = { group = 'io.github.resilience4j', name = 'resilience4j-all', version.ref = 'resilience4j' }
 resilience4j-core = { group = 'io.github.resilience4j', name = 'resilience4j-core', version.ref = 'resilience4j' }
