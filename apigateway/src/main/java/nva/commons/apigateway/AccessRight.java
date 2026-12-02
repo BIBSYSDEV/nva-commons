@@ -47,7 +47,7 @@ public enum AccessRight {
   MANAGE_ALL_PROJECTS("manage-projects"),
   MANAGE_DOI_AGENT("doi-agent"),
   SUPPORT("support"),
-  MANAGE_KBS("kbs"),
+  MANAGE_KBS("kbs-admin"),
   MANAGE_RESOURCE_FILES("resource-files"),
   MANAGE_CHANNEL_CLAIMS("channel-claims"),
 
