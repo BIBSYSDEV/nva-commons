@@ -1,5 +1,7 @@
 package nva.commons.apigateway.exceptions;
 
+import static nva.commons.core.attempt.Try.attempt;
+
 import java.net.HttpURLConnection;
 import java.net.URI;
 import nva.commons.core.paths.UriWrapper;
@@ -7,6 +9,7 @@ import nva.commons.core.paths.UriWrapper;
 public class SeeOtherException extends RedirectException {
 
   private static final String MESSAGE = "See Other: %s";
+  private static final String LOCATION_NOT_SHOWN = "location not shown";
   private final URI location;
 
   /**
@@ -28,8 +31,9 @@ public class SeeOtherException extends RedirectException {
     return HttpURLConnection.HTTP_SEE_OTHER;
   }
 
-  private static URI schemeHostAndPath(URI location) {
+  private static String schemeHostAndPath(URI location) {
     var wrapper = UriWrapper.fromUri(location);
-    return wrapper.getHost().addChild(wrapper.getPath()).getUri();
+    return attempt(() -> wrapper.getHost().addChild(wrapper.getPath()).toString())
+        .orElse(failure -> LOCATION_NOT_SHOWN);
   }
 }

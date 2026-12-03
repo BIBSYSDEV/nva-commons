@@ -18,6 +18,8 @@ class SeeOtherExceptionTest {
   private static final String LOCATION_WITH_SECRETS =
       "https://user:%s@example.org/files/report.pdf?signature=%s#%s"
           .formatted(SECRET, SECRET, SECRET);
+  private static final String LOCATION_WITH_UNPARSEABLE_HOST =
+      "https://my_host/files/report.pdf?signature=%s".formatted(SECRET);
   private static final String SCHEME_HOST_AND_PATH = "https://example.org/files/report.pdf";
 
   @Test
@@ -38,6 +40,16 @@ class SeeOtherExceptionTest {
 
     assertThat(exception.getLocation(), is(equalTo(location)));
     assertThat(exception.getMessage(), containsString(SCHEME_HOST_AND_PATH));
+    assertThat(exception.getMessage(), not(containsString(SECRET)));
+  }
+
+  @Test
+  void shouldRedirectToLocationThatCannotBeShownInMessage() {
+    var location = URI.create(LOCATION_WITH_UNPARSEABLE_HOST);
+
+    var exception = new SeeOtherException(location);
+
+    assertThat(exception.getLocation(), is(equalTo(location)));
     assertThat(exception.getMessage(), not(containsString(SECRET)));
   }
 
