@@ -10,7 +10,11 @@ import nva.commons.core.paths.UnixPath;
 import nva.commons.core.paths.UriWrapper;
 
 public sealed interface UriIdentifier<T>
-    permits PersonIdentifier, OrganizationIdentifier, CustomerIdentifier, ApprovalIdentifier {
+    permits PersonIdentifier,
+        OrganizationIdentifier,
+        CustomerIdentifier,
+        ApprovalIdentifier,
+        ProjectIdentifier {
 
   String INVALID_IDENTIFIER_VALUE_EXCEPTION = "Identifier must be a canonical uuid!";
 
