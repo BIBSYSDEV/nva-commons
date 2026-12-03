@@ -145,10 +145,27 @@ public abstract class RestRequestHandler<I, O> implements RequestStreamHandler {
     return calculateContentTypeHeaderReturnValue(requestInfo);
   }
 
+  /**
+   * Negotiates among {@link #listSupportedMediaTypes()}. See {@link
+   * #negotiateResponseMediaType(RequestInfo, Collection)} for the rules.
+   */
   protected Optional<MediaType> negotiateResponseMediaType(RequestInfo requestInfo) {
     return negotiateResponseMediaType(requestInfo, listSupportedMediaTypes());
   }
 
+  /**
+   * Picks the candidate the client prefers, honouring the q-values in the {@code Accept} header.
+   * Unlike {@link #getDefaultResponseContentTypeHeaderValue(RequestInfo)} it never throws and does
+   * not affect the {@code Content-Type} of the response.
+   *
+   * <ul>
+   *   <li>A missing {@code Accept} header, or a bare {@code *}, accepts anything: the first
+   *       candidate wins. Ties are broken by the order of the candidates.
+   *   <li>Empty when no candidate is acceptable, or when the header is set but nothing in it can be
+   *       parsed.
+   *   <li>Wildcard candidates such as {@code text/*} are never picked.
+   * </ul>
+   */
   protected Optional<MediaType> negotiateResponseMediaType(
       RequestInfo requestInfo, Collection<MediaType> candidates) {
     return ResponseMediaTypeNegotiator.negotiate(

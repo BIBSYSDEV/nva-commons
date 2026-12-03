@@ -555,7 +555,8 @@ class ApiGatewayHandlerTest {
       value = {
         "text/html,application/xml;q=0.9,*/*;q=0.8 | text/html; charset=utf-8",
         "text/html;q=0.5,application/json | application/json; charset=utf-8",
-        "*/* | application/json; charset=utf-8"
+        "*/* | application/json; charset=utf-8",
+        "* | application/json; charset=utf-8"
       })
   void shouldNegotiateResponseMediaTypeByAcceptQuality(String acceptHeader, String expected)
       throws Exception {

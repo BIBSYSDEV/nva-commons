@@ -9,6 +9,7 @@ import nva.commons.apigateway.mediatype.MediaTypeParser;
 
 final class ResponseMediaTypeNegotiator {
 
+  private static final String BARE_WILDCARD = "*";
   private static final MediaTypeParser MEDIA_TYPE_PARSER = MediaTypeParser.defaultParser();
   private static final ContentNegotiator CONTENT_NEGOTIATOR = ContentNegotiator.defaultNegotiator();
 
@@ -16,7 +17,11 @@ final class ResponseMediaTypeNegotiator {
 
   static Optional<MediaType> negotiate(
       Optional<String> acceptHeader, Collection<MediaType> candidates) {
-    var accept = MEDIA_TYPE_PARSER.parseList(acceptHeader.orElse(MediaType.ANY_TYPE.toString()));
+    var accept =
+        MEDIA_TYPE_PARSER.parseList(
+            acceptHeader
+                .filter(header -> !BARE_WILDCARD.equals(header.strip()))
+                .orElse(MediaType.ANY_TYPE.toString()));
     return isUnparseable(accept) ? Optional.empty() : preferredCandidate(accept, candidates);
   }
 
