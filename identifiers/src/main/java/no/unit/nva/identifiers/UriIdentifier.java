@@ -7,7 +7,7 @@ import nva.commons.core.paths.UnixPath;
 import nva.commons.core.paths.UriWrapper;
 
 public sealed interface UriIdentifier<T>
-    permits PersonIdentifier, OrganizationIdentifier, CustomerIdentifier {
+    permits PersonIdentifier, OrganizationIdentifier, CustomerIdentifier, ApprovalIdentifier {
 
   T value();
 
