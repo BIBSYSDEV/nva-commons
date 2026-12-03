@@ -52,6 +52,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import javax.management.modelmbean.XMLParseException;
@@ -79,6 +80,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.zalando.problem.Problem;
@@ -547,6 +549,45 @@ class ApiGatewayHandlerTest {
     assertThat(response.getIsBase64Encoded(), is(true));
   }
 
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "text/html,application/xml;q=0.9,*/*;q=0.8 | text/html; charset=utf-8",
+        "text/html;q=0.5,application/json | application/json; charset=utf-8",
+        "*/* | application/json; charset=utf-8"
+      })
+  void shouldNegotiateResponseMediaTypeByAcceptQuality(String acceptHeader, String expected)
+      throws Exception {
+    var handler = handlerSupportingJsonAndHtml();
+    var requestInfo = RequestInfo.fromRequest(requestWithAcceptHeader(acceptHeader));
+
+    var negotiated = handler.negotiateResponseMediaType(requestInfo);
+
+    assertThat(negotiated, is(equalTo(Optional.of(MediaType.parse(expected)))));
+  }
+
+  @Test
+  void shouldNegotiateFirstSupportedMediaTypeWhenAcceptHeaderIsMissing() throws Exception {
+    var handler = handlerSupportingJsonAndHtml();
+    var requestInfo = RequestInfo.fromRequest(requestWithHeaders(Map.of()));
+
+    var negotiated = handler.negotiateResponseMediaType(requestInfo);
+
+    assertThat(negotiated, is(equalTo(Optional.of(MediaType.JSON_UTF_8))));
+  }
+
+  @Test
+  void shouldNegotiateNoResponseMediaTypeWhenNoSupportedMediaTypeIsAccepted() throws Exception {
+    var handler = handlerSupportingJsonAndHtml();
+    var requestInfo =
+        RequestInfo.fromRequest(requestWithAcceptHeader(MediaType.CSV_UTF_8.toString()));
+
+    var negotiated = handler.negotiateResponseMediaType(requestInfo);
+
+    assertThat(negotiated, is(equalTo(Optional.empty())));
+  }
+
   @Test
   void handlerSendsRedirectionWhenItReceivesARedirectException() throws IOException {
     var expectedRedirectLocation = randomUri();
@@ -965,6 +1006,15 @@ class ApiGatewayHandlerTest {
       protected RequestBody processInput(
           RequestBody input, RequestInfo requestInfo, Context context) throws BadRequestException {
         throw new BadRequestException("Invalid request");
+      }
+    };
+  }
+
+  private Handler handlerSupportingJsonAndHtml() {
+    return new Handler(environment) {
+      @Override
+      protected List<MediaType> listSupportedMediaTypes() {
+        return List.of(MediaType.JSON_UTF_8, MediaType.HTML_UTF_8);
       }
     };
   }

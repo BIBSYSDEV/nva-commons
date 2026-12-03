@@ -24,6 +24,7 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -141,6 +142,11 @@ public abstract class RestRequestHandler<I, O> implements RequestStreamHandler {
   protected MediaType getDefaultResponseContentTypeHeaderValue(RequestInfo requestInfo)
       throws UnsupportedAcceptHeaderException {
     return calculateContentTypeHeaderReturnValue(requestInfo);
+  }
+
+  protected Optional<MediaType> negotiateResponseMediaType(RequestInfo requestInfo) {
+    return ResponseMediaTypeNegotiator.negotiate(
+        requestInfo.getHeaderOptional(HttpHeaders.ACCEPT), listSupportedMediaTypes());
   }
 
   private MediaType defaultResponseContentTypeWhenNotSpecifiedByClientRequest() {
