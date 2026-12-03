@@ -22,6 +22,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasEntry;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.core.Is.is;
@@ -75,6 +76,8 @@ import nva.commons.core.Environment;
 import nva.commons.core.ioutils.IoUtils;
 import nva.commons.logutils.LogRecorder;
 import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.core.LogEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -634,6 +637,19 @@ class ApiGatewayHandlerTest {
         response.getHeaders(), hasEntry(HttpHeaders.LOCATION, expectedRedirectLocation.toString()));
     assertThat(response.getHeaders(), hasEntry(ACCESS_CONTROL_ALLOW_ORIGIN, WILDCARD));
     assertThat(response.getHeaders().get(VARY), containsString(HttpHeaders.ACCEPT));
+  }
+
+  @Test
+  void shouldLogRedirectAsInfoWithoutStackTrace() throws IOException {
+    var logRecorder = LogRecorder.forRoot(ApiGatewayHandlerTest.class);
+    var handler = new RedirectHandler(randomUri(), HttpURLConnection.HTTP_SEE_OTHER, environment);
+    var request = requestWithHeaders(Map.of(HttpHeaders.ACCEPT, MediaType.HTML_UTF_8.toString()));
+
+    handler.handleRequest(request, outputStream(), context);
+
+    var logLevels = logRecorder.events().stream().map(LogEvent::getLevel).toList();
+    assertThat(logLevels, not(hasItem(Level.WARN)));
+    assertThat(logRecorder.asString(), not(containsString(RedirectHandler.class.getName())));
   }
 
   @Test

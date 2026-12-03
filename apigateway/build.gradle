@@ -21,6 +21,7 @@ dependencies {
     testImplementation libs.jackson.dataformat.xml
     testImplementation libs.junit.jupiter.api
     testImplementation libs.junit.jupiter.params
+    testImplementation libs.log4j.api
     testImplementation libs.log4j.core
     testImplementation libs.mockito.core
     testImplementation libs.wiremock.core

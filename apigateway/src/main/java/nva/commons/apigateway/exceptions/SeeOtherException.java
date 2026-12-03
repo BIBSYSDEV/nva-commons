@@ -2,6 +2,7 @@ package nva.commons.apigateway.exceptions;
 
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.util.Objects;
 
 public class SeeOtherException extends RedirectException {
 
@@ -10,7 +11,7 @@ public class SeeOtherException extends RedirectException {
 
   public SeeOtherException(URI location) {
     super(MESSAGE.formatted(location));
-    this.location = location;
+    this.location = Objects.requireNonNull(location);
   }
 
   @Override

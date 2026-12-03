@@ -55,6 +55,7 @@ public abstract class ApiGatewayHandler<I, O> extends RestRequestHandler<I, O> {
   public static final String ALL_ORIGINS_ALLOWED = "*";
   public static final String ORIGIN_DELIMITER = ",";
   public static final String FALLBACK_ORIGIN = "https://nva.sikt.no";
+  private static final String VARY_ORIGIN_AND_ACCEPT = "Origin, Accept";
 
   private Supplier<Map<String, String>> additionalSuccessHeadersSupplier;
   private boolean isBase64Encoded;
@@ -239,7 +240,7 @@ public abstract class ApiGatewayHandler<I, O> extends RestRequestHandler<I, O> {
             ACCESS_CONTROL_ALLOW_ORIGIN,
             allowedOrigin,
             VARY,
-            "Origin, Accept");
+            VARY_ORIGIN_AND_ACCEPT);
     return new GatewayResponse<>(
         EMPTY_BODY, responseHeaders, exception.getStatusCode(), isBase64Encoded, objectMapper);
   }
@@ -316,7 +317,7 @@ public abstract class ApiGatewayHandler<I, O> extends RestRequestHandler<I, O> {
     headers.put(CONTENT_TYPE, MediaTypes.APPLICATION_PROBLEM_JSON.toString());
     headers.put(X_CONTENT_TYPE_OPTIONS, "nosniff");
     headers.put(STRICT_TRANSPORT_SECURITY, "max-age=63072000; includeSubDomains; preload");
-    headers.put(VARY, "Origin, Accept");
+    headers.put(VARY, VARY_ORIGIN_AND_ACCEPT);
     headers.put(CACHE_CONTROL, "no-cache");
     return headers;
   }
@@ -328,7 +329,7 @@ public abstract class ApiGatewayHandler<I, O> extends RestRequestHandler<I, O> {
     headers.put(CONTENT_TYPE, getDefaultResponseContentTypeHeaderValue(requestInfo).toString());
     headers.put(X_CONTENT_TYPE_OPTIONS, "nosniff");
     headers.put(STRICT_TRANSPORT_SECURITY, "max-age=63072000; includeSubDomains; preload");
-    headers.put(VARY, "Origin, Accept");
+    headers.put(VARY, VARY_ORIGIN_AND_ACCEPT);
     return headers;
   }
 
