@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import nva.commons.apigateway.mediatype.ContentNegotiator;
+import nva.commons.apigateway.mediatype.MediaTypeParseResult;
 import nva.commons.apigateway.mediatype.MediaTypeParser;
 
 final class ResponseMediaTypeNegotiator {
@@ -16,6 +17,15 @@ final class ResponseMediaTypeNegotiator {
   static Optional<MediaType> negotiate(
       Optional<String> acceptHeader, Collection<MediaType> candidates) {
     var accept = MEDIA_TYPE_PARSER.parseList(acceptHeader.orElse(MediaType.ANY_TYPE.toString()));
+    return isUnparseable(accept) ? Optional.empty() : preferredCandidate(accept, candidates);
+  }
+
+  private static boolean isUnparseable(MediaTypeParseResult accept) {
+    return accept.mediaTypes().isEmpty() && !accept.isValid();
+  }
+
+  private static Optional<MediaType> preferredCandidate(
+      MediaTypeParseResult accept, Collection<MediaType> candidates) {
     var candidatesByRepresentation =
         candidates.stream()
             .flatMap(candidate ->

@@ -601,6 +601,15 @@ class ApiGatewayHandlerTest {
   }
 
   @Test
+  void shouldNegotiateNoResponseMediaTypeWhenAcceptHeaderIsUnparseable() throws Exception {
+    var requestInfo = RequestInfo.fromRequest(requestWithAcceptHeader("garbage"));
+
+    var negotiated = handler.negotiateResponseMediaType(requestInfo);
+
+    assertThat(negotiated, is(equalTo(Optional.empty())));
+  }
+
+  @Test
   void shouldSkipWildcardCandidatesWhenNegotiatingResponseMediaType() throws Exception {
     var candidates = List.of(MediaType.ANY_TEXT_TYPE, MediaType.JSON_UTF_8);
     var requestInfo =
