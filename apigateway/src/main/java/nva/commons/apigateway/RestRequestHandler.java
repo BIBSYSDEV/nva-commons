@@ -22,6 +22,7 @@ import java.io.OutputStream;
 import java.security.interfaces.ECPublicKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -145,8 +146,13 @@ public abstract class RestRequestHandler<I, O> implements RequestStreamHandler {
   }
 
   protected Optional<MediaType> negotiateResponseMediaType(RequestInfo requestInfo) {
+    return negotiateResponseMediaType(requestInfo, listSupportedMediaTypes());
+  }
+
+  protected Optional<MediaType> negotiateResponseMediaType(
+      RequestInfo requestInfo, Collection<MediaType> candidates) {
     return ResponseMediaTypeNegotiator.negotiate(
-        requestInfo.getHeaderOptional(HttpHeaders.ACCEPT), listSupportedMediaTypes());
+        requestInfo.getHeaderOptional(HttpHeaders.ACCEPT), candidates);
   }
 
   private MediaType defaultResponseContentTypeWhenNotSpecifiedByClientRequest() {
