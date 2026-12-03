@@ -1,7 +1,7 @@
 package nva.commons.apigateway;
 
 import java.util.Collection;
-import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import nva.commons.apigateway.mediatype.ContentNegotiator;
 import nva.commons.apigateway.mediatype.MediaTypeParser;
@@ -14,16 +14,24 @@ final class ResponseMediaTypeNegotiator {
   private ResponseMediaTypeNegotiator() {}
 
   static Optional<MediaType> negotiate(
-      Optional<String> acceptHeader, Collection<MediaType> supportedMediaTypes) {
+      Optional<String> acceptHeader, Collection<MediaType> candidates) {
     var accept = MEDIA_TYPE_PARSER.parseList(acceptHeader.orElse(MediaType.ANY_TYPE.toString()));
-    var supported = List.copyOf(supportedMediaTypes);
-    var representations =
-        supported.stream()
-            .map(mediaType -> MEDIA_TYPE_PARSER.parse(mediaType.toString()).first().orElseThrow())
+    var candidatesByRepresentation =
+        candidates.stream()
+            .flatMap(candidate ->
+                MEDIA_TYPE_PARSER
+                    .parse(candidate.toString())
+                    .first()
+                    .map(representation -> Map.entry(representation, candidate))
+                    .stream())
             .toList();
+    var representations = candidatesByRepresentation.stream().map(Map.Entry::getKey).toList();
     return CONTENT_NEGOTIATOR
         .best(accept, representations)
-        .map(representations::indexOf)
-        .map(supported::get);
+        .flatMap(preferred ->
+            candidatesByRepresentation.stream()
+                .filter(entry -> entry.getKey().equals(preferred))
+                .findFirst())
+        .map(Map.Entry::getValue);
   }
 }

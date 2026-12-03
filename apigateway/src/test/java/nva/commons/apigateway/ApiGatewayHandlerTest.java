@@ -601,6 +601,17 @@ class ApiGatewayHandlerTest {
   }
 
   @Test
+  void shouldSkipWildcardCandidatesWhenNegotiatingResponseMediaType() throws Exception {
+    var candidates = List.of(MediaType.ANY_TEXT_TYPE, MediaType.JSON_UTF_8);
+    var requestInfo =
+        RequestInfo.fromRequest(requestWithAcceptHeader(MediaType.ANY_TYPE.toString()));
+
+    var negotiated = handler.negotiateResponseMediaType(requestInfo, candidates);
+
+    assertThat(negotiated, is(equalTo(Optional.of(MediaType.JSON_UTF_8))));
+  }
+
+  @Test
   void handlerSendsRedirectionWhenItReceivesARedirectException() throws IOException {
     var expectedRedirectLocation = randomUri();
     var expectedRedirectStatusCode = HttpURLConnection.HTTP_SEE_OTHER;
