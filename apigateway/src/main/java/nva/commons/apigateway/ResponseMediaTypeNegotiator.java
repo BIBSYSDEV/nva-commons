@@ -1,11 +1,8 @@
 package nva.commons.apigateway;
 
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import nva.commons.apigateway.mediatype.ContentNegotiator;
 import nva.commons.apigateway.mediatype.MediaTypeParser;
 
@@ -19,17 +16,14 @@ final class ResponseMediaTypeNegotiator {
   static Optional<MediaType> negotiate(
       Optional<String> acceptHeader, Collection<MediaType> supportedMediaTypes) {
     var accept = MEDIA_TYPE_PARSER.parseList(acceptHeader.orElse(MediaType.ANY_TYPE.toString()));
-    var supportedByRepresentation =
-        supportedMediaTypes.stream()
-            .collect(
-                Collectors.toMap(
-                    mediaType ->
-                        MEDIA_TYPE_PARSER.parse(mediaType.toString()).first().orElseThrow(),
-                    Function.identity(),
-                    (first, duplicate) -> first,
-                    LinkedHashMap::new));
+    var supported = List.copyOf(supportedMediaTypes);
+    var representations =
+        supported.stream()
+            .map(mediaType -> MEDIA_TYPE_PARSER.parse(mediaType.toString()).first().orElseThrow())
+            .toList();
     return CONTENT_NEGOTIATOR
-        .best(accept, List.copyOf(supportedByRepresentation.keySet()))
-        .map(supportedByRepresentation::get);
+        .best(accept, representations)
+        .map(representations::indexOf)
+        .map(supported::get);
   }
 }
