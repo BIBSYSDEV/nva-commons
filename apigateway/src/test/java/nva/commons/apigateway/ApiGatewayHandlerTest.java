@@ -93,6 +93,7 @@ class ApiGatewayHandlerTest {
 
   private static final String STRICT_TRANSPORT_SECURITY = "Strict-Transport-Security";
   private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
+  private static final String REDIRECT_MESSAGE = "Redirection";
   private static final String TOP_EXCEPTION_MESSAGE = "TOP Exception";
   private static final String MIDDLE_EXCEPTION_MESSAGE = "MIDDLE Exception";
   private static final String BOTTOM_EXCEPTION_MESSAGE = "BOTTOM Exception";
@@ -648,6 +649,12 @@ class ApiGatewayHandlerTest {
     handler.handleRequest(request, outputStream(), context);
 
     var logLevels = logRecorder.events().stream().map(LogEvent::getLevel).toList();
+    var infoMessages =
+        logRecorder.events().stream()
+            .filter(event -> Level.INFO.equals(event.getLevel()))
+            .map(event -> event.getMessage().getFormattedMessage())
+            .toList();
+    assertThat(infoMessages, hasItem(REDIRECT_MESSAGE));
     assertThat(logLevels, not(hasItem(Level.WARN)));
     assertThat(logRecorder.asString(), not(containsString(RedirectHandler.class.getName())));
   }
