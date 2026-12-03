@@ -237,7 +237,9 @@ public abstract class ApiGatewayHandler<I, O> extends RestRequestHandler<I, O> {
             HttpHeaders.LOCATION,
             exception.getLocation().toString(),
             ACCESS_CONTROL_ALLOW_ORIGIN,
-            allowedOrigin);
+            allowedOrigin,
+            VARY,
+            "Origin, Accept");
     return new GatewayResponse<>(
         EMPTY_BODY, responseHeaders, exception.getStatusCode(), isBase64Encoded, objectMapper);
   }

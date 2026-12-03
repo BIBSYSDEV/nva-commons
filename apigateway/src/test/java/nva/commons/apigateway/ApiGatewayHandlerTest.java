@@ -633,6 +633,7 @@ class ApiGatewayHandlerTest {
     assertThat(
         response.getHeaders(), hasEntry(HttpHeaders.LOCATION, expectedRedirectLocation.toString()));
     assertThat(response.getHeaders(), hasEntry(ACCESS_CONTROL_ALLOW_ORIGIN, WILDCARD));
+    assertThat(response.getHeaders().get(VARY), containsString(HttpHeaders.ACCEPT));
   }
 
   @Test
