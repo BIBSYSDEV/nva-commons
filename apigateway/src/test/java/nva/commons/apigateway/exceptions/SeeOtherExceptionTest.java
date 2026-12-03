@@ -14,8 +14,11 @@ import org.junit.jupiter.api.Test;
 
 class SeeOtherExceptionTest {
 
-  private static final String LOCATION_WITHOUT_QUERY = "https://example.org/files/report.pdf";
-  private static final String SIGNATURE = "secretSignature";
+  private static final String SECRET = "secretValue";
+  private static final String LOCATION_WITH_SECRETS =
+      "https://user:%s@example.org/files/report.pdf?signature=%s#%s"
+          .formatted(SECRET, SECRET, SECRET);
+  private static final String SCHEME_HOST_AND_PATH = "https://example.org/files/report.pdf";
 
   @Test
   void shouldRedirectToSuppliedLocationWithSeeOtherStatusCode() {
@@ -28,19 +31,18 @@ class SeeOtherExceptionTest {
   }
 
   @Test
-  void shouldLeaveQueryAndFragmentOutOfMessage() {
-    var location =
-        URI.create("%s?signature=%s#%s".formatted(LOCATION_WITHOUT_QUERY, SIGNATURE, SIGNATURE));
+  void shouldOnlyHaveSchemeHostAndPathOfLocationInMessage() {
+    var location = URI.create(LOCATION_WITH_SECRETS);
 
     var exception = new SeeOtherException(location);
 
     assertThat(exception.getLocation(), is(equalTo(location)));
-    assertThat(exception.getMessage(), containsString(LOCATION_WITHOUT_QUERY));
-    assertThat(exception.getMessage(), not(containsString(SIGNATURE)));
+    assertThat(exception.getMessage(), containsString(SCHEME_HOST_AND_PATH));
+    assertThat(exception.getMessage(), not(containsString(SECRET)));
   }
 
   @Test
   void shouldRejectMissingLocation() {
-    assertThrows(NullPointerException.class, () -> new SeeOtherException(null));
+    assertThrows(IllegalArgumentException.class, () -> new SeeOtherException(null));
   }
 }
