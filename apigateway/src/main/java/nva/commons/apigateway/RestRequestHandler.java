@@ -31,6 +31,7 @@ import java.util.stream.Stream;
 import nva.commons.apigateway.exceptions.ApiGatewayException;
 import nva.commons.apigateway.exceptions.BadRequestException;
 import nva.commons.apigateway.exceptions.GatewayResponseSerializingException;
+import nva.commons.apigateway.exceptions.RedirectException;
 import nva.commons.apigateway.exceptions.UnauthorizedException;
 import nva.commons.apigateway.exceptions.UnsupportedAcceptHeaderException;
 import nva.commons.core.Environment;
@@ -302,8 +303,7 @@ public abstract class RestRequestHandler<I, O> implements RequestStreamHandler {
 
   protected void handleExpectedException(Context context, I inputObject, ApiGatewayException e)
       throws IOException {
-    LOGGER.warn(e.getMessage());
-    LOGGER.warn(stackTraceInSingleLine(e));
+    logExpectedException(e);
     writeExpectedFailure(inputObject, e, context.getAwsRequestId());
   }
 
@@ -370,5 +370,14 @@ public abstract class RestRequestHandler<I, O> implements RequestStreamHandler {
 
   private Class<I> getIClass() {
     return iclass;
+  }
+
+  private void logExpectedException(ApiGatewayException exception) {
+    if (exception instanceof RedirectException) {
+      LOGGER.info(exception.getMessage());
+    } else {
+      LOGGER.warn(exception.getMessage());
+      LOGGER.warn(stackTraceInSingleLine(exception));
+    }
   }
 }
