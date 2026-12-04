@@ -1,6 +1,6 @@
 package nva.commons.apigateway;
 
-import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import nva.commons.apigateway.mediatype.ContentNegotiator;
@@ -15,8 +15,7 @@ final class ResponseMediaTypeNegotiator {
 
   private ResponseMediaTypeNegotiator() {}
 
-  static Optional<MediaType> negotiate(
-      Optional<String> acceptHeader, Collection<MediaType> candidates) {
+  static Optional<MediaType> negotiate(Optional<String> acceptHeader, List<MediaType> candidates) {
     var accept =
         MEDIA_TYPE_PARSER.parseList(
             acceptHeader
@@ -30,7 +29,7 @@ final class ResponseMediaTypeNegotiator {
   }
 
   private static Optional<MediaType> preferredCandidate(
-      MediaTypeParseResult accept, Collection<MediaType> candidates) {
+      MediaTypeParseResult accept, List<MediaType> candidates) {
     var candidatesByRepresentation =
         candidates.stream()
             .flatMap(candidate ->
