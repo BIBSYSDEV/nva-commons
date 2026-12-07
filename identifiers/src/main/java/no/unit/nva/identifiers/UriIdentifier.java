@@ -6,13 +6,20 @@ import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.UUID;
 import nva.commons.core.paths.UnixPath;
 import nva.commons.core.paths.UriWrapper;
 
 public sealed interface UriIdentifier<T>
-    permits PersonIdentifier, OrganizationIdentifier, CustomerIdentifier, ApprovalIdentifier {
+    permits ApprovalIdentifier,
+        CustomerIdentifier,
+        OrganizationIdentifier,
+        PersonIdentifier,
+        ProjectIdentifier {
 
   String INVALID_IDENTIFIER_VALUE_EXCEPTION = "Identifier must be a canonical uuid!";
+  Pattern CRISTIN_SEQUENCE_NUMBER = Pattern.compile("0|[1-9][0-9]{0,18}");
 
   T value();
 
@@ -61,5 +68,9 @@ public sealed interface UriIdentifier<T>
         .toOptional()
         .filter(uuid -> uuid.toString().equals(value))
         .orElseThrow(() -> new IllegalArgumentException(INVALID_IDENTIFIER_VALUE_EXCEPTION));
+  }
+
+  static boolean isNotCristinSequenceNumber(String value) {
+    return !CRISTIN_SEQUENCE_NUMBER.matcher(value).matches();
   }
 }
