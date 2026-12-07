@@ -1,7 +1,5 @@
 package no.unit.nva.identifiers;
 
-import static nva.commons.core.attempt.Try.attempt;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.net.URI;
@@ -14,8 +12,6 @@ public record ApprovalIdentifier(@JsonValue UUID value) implements UriIdentifier
   private static final UnixPath APPROVAL_PATH = UnixPath.of("approval");
   private static final String INVALID_APPROVAL_IDENTIFIER_EXCEPTION =
       "Provided uri is not an approval identifier";
-  private static final String INVALID_APPROVAL_IDENTIFIER_VALUE_EXCEPTION =
-      "Approval identifier must be a canonical uuid!";
   private static final String MISSING_APPROVAL_IDENTIFIER_EXCEPTION =
       "Approval identifier cannot be null!";
 
@@ -27,7 +23,7 @@ public record ApprovalIdentifier(@JsonValue UUID value) implements UriIdentifier
 
   @JsonCreator
   public static ApprovalIdentifier fromValue(String value) {
-    return new ApprovalIdentifier(canonicalUuid(value));
+    return new ApprovalIdentifier(UriIdentifier.canonicalUuid(value));
   }
 
   public static ApprovalIdentifier fromUri(URI uri) {
@@ -39,13 +35,5 @@ public record ApprovalIdentifier(@JsonValue UUID value) implements UriIdentifier
   @Override
   public UnixPath path() {
     return APPROVAL_PATH;
-  }
-
-  private static UUID canonicalUuid(String value) {
-    return attempt(() -> UUID.fromString(value))
-        .toOptional()
-        .filter(uuid -> uuid.toString().equals(value))
-        .orElseThrow(
-            () -> new IllegalArgumentException(INVALID_APPROVAL_IDENTIFIER_VALUE_EXCEPTION));
   }
 }

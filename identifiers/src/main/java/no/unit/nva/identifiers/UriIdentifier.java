@@ -1,13 +1,18 @@
 package no.unit.nva.identifiers;
 
+import static nva.commons.core.attempt.Try.attempt;
+
 import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import nva.commons.core.paths.UnixPath;
 import nva.commons.core.paths.UriWrapper;
 
 public sealed interface UriIdentifier<T>
     permits PersonIdentifier, OrganizationIdentifier, CustomerIdentifier, ApprovalIdentifier {
+
+  String INVALID_IDENTIFIER_VALUE_EXCEPTION = "Identifier must be a canonical uuid!";
 
   T value();
 
@@ -49,5 +54,12 @@ public sealed interface UriIdentifier<T>
 
   private static boolean hasUnencodedPath(URI uri) {
     return Objects.equals(uri.getRawPath(), uri.getPath());
+  }
+
+  static UUID canonicalUuid(String value) {
+    return attempt(() -> UUID.fromString(value))
+        .toOptional()
+        .filter(uuid -> uuid.toString().equals(value))
+        .orElseThrow(() -> new IllegalArgumentException(INVALID_IDENTIFIER_VALUE_EXCEPTION));
   }
 }
