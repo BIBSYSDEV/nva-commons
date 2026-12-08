@@ -29,6 +29,8 @@ updates:
       timezone: Europe/Oslo
     cooldown:
       default-days: 7
+      exclude:
+        - "BIBSYSDEV/*"
     commit-message:
       prefix: "ci"
     groups:
