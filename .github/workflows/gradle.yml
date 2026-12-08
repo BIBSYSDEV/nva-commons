@@ -15,7 +15,7 @@ permissions: {}
 
 jobs:
   build:
-    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/java.yml@ff861d8ea3b4cf82c26d7d3050f322d6617b7294 # v2.0.1
+    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/java.yml@046a9bd3ac249faf539574ce2843986d9d9ba8ba # v2.0.2
     # The most the jobs in java.yml may ask for
     permissions:
       contents: write # To submit the dependency graph
