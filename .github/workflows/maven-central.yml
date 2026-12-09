@@ -10,9 +10,18 @@ permissions:
 
 jobs:
   publish:
-    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/maven-central.yml@046a9bd3ac249faf539574ce2843986d9d9ba8ba # v2.0.2
+    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/maven-central.yml@01b9e5c9380dc59c5f173a30885ec7ef6f7c894d # v2.1.0
     secrets:
       OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
       OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
       SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
       SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+
+  release:
+    needs: publish
+    if: needs.publish.outputs.already_published != 'true'
+    permissions:
+      contents: write # To create the tag and the release
+    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/github-release.yml@01b9e5c9380dc59c5f173a30885ec7ef6f7c894d # v2.1.0
+    with:
+      version: ${{ needs.publish.outputs.version }}
