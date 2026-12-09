@@ -1,7 +1,7 @@
 package no.unit.nva.testutils;
 
-import static no.unit.nva.testutils.OrganizationIdentifierGenerator.randomInstitutionIdentifier;
 import static no.unit.nva.testutils.OrganizationIdentifierGenerator.randomOrganizationIdentifier;
+import static no.unit.nva.testutils.OrganizationIdentifierGenerator.randomTopLevelOrganizationIdentifier;
 import static no.unit.nva.testutils.OrganizationIdentifierGenerator.uniqueInstitutionNumber;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class OrganizationIdentifierGeneratorTest {
 
   private static final int NUMBER_OF_CALLS = 1_000;
-  private static final String TOP_UNIT_SUFFIX = ".0.0.0";
+  private static final String TOP_LEVEL_ORGANIZATION_SUFFIX = ".0.0.0";
 
   @Test
   void shouldGiveDistinctInstitutionNumbers() {
@@ -27,15 +27,17 @@ class OrganizationIdentifierGeneratorTest {
   }
 
   @Test
-  void shouldGiveTheTopUnitOfTheInstitution() {
-    var institution = randomInstitutionIdentifier();
+  void shouldGiveTopLevelOrganization() {
+    var topLevelOrganization = randomTopLevelOrganizationIdentifier();
 
-    assertThat(institution.value()).isEqualTo(institution.institutionNumber() + TOP_UNIT_SUFFIX);
+    assertThat(topLevelOrganization.value())
+        .isEqualTo(topLevelOrganization.institutionNumber() + TOP_LEVEL_ORGANIZATION_SUFFIX);
   }
 
   @Test
-  void shouldGiveTopUnitsOfDistinctInstitutions() {
-    var institutionNumbers = generate(() -> randomInstitutionIdentifier().institutionNumber());
+  void shouldGiveDistinctTopLevelOrganizations() {
+    var institutionNumbers =
+        generate(() -> randomTopLevelOrganizationIdentifier().institutionNumber());
 
     assertThat(institutionNumbers).doesNotHaveDuplicates();
   }
@@ -66,13 +68,14 @@ class OrganizationIdentifierGeneratorTest {
   }
 
   @Test
-  void shouldNeverGiveTheTopUnitOfTheInstitution() {
+  void shouldNeverGiveTheTopLevelOrganization() {
     var institutionNumber = uniqueInstitutionNumber();
-    var topUnit = OrganizationIdentifier.fromValue(institutionNumber + TOP_UNIT_SUFFIX);
+    var topLevelOrganization =
+        OrganizationIdentifier.fromValue(institutionNumber + TOP_LEVEL_ORGANIZATION_SUFFIX);
 
     var organizations = generate(() -> randomOrganizationIdentifier(institutionNumber));
 
-    assertThat(organizations).doesNotContain(topUnit);
+    assertThat(organizations).doesNotContain(topLevelOrganization);
   }
 
   @ParameterizedTest
