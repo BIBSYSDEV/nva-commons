@@ -13,11 +13,12 @@ import no.unit.nva.identifiers.OrganizationIdentifier;
 public final class OrganizationIdentifierGenerator {
 
   /** Far above the institution numbers that tests write out by hand, such as 185 and 20754. */
-  private static final long FIRST_INSTITUTION_NUMBER = 1_000_000L;
+  private static final long FIRST_INSTITUTION_NUMBER = 100_000L;
 
-  /** Starts at 1, so a generated organization is never the top unit {@code <institution>.0.0.0}. */
+  /** Starts at 1, so a generated unit is never the top unit {@code <institution>.0.0.0}. */
   private static final long FIRST_UNIT_NUMBER = 1L;
 
+  private static final String TOP_UNIT_SUFFIX = ".0.0.0";
   private static final int SUBUNIT_NUMBER_BOUND = 100;
   private static final AtomicLong NEXT_INSTITUTION_NUMBER =
       new AtomicLong(FIRST_INSTITUTION_NUMBER);
@@ -27,6 +28,11 @@ public final class OrganizationIdentifierGenerator {
 
   public static String uniqueInstitutionNumber() {
     return String.valueOf(NEXT_INSTITUTION_NUMBER.getAndIncrement());
+  }
+
+  /** The top unit {@code <institution>.0.0.0} of an institution of its own. */
+  public static OrganizationIdentifier randomInstitutionIdentifier() {
+    return OrganizationIdentifier.fromValue(uniqueInstitutionNumber() + TOP_UNIT_SUFFIX);
   }
 
   /** An organization at an institution of its own, so that no two share an institution. */

@@ -1,6 +1,7 @@
 package no.unit.nva.testutils;
 
 import static java.util.stream.Collectors.toSet;
+import static no.unit.nva.testutils.OrganizationIdentifierGenerator.randomInstitutionIdentifier;
 import static no.unit.nva.testutils.OrganizationIdentifierGenerator.randomOrganizationIdentifier;
 import static no.unit.nva.testutils.OrganizationIdentifierGenerator.uniqueInstitutionNumber;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -27,6 +28,20 @@ class OrganizationIdentifierGeneratorTest {
   @Test
   void shouldGiveDistinctInstitutionNumbers() {
     var institutionNumbers = generate(OrganizationIdentifierGenerator::uniqueInstitutionNumber);
+
+    assertThat(institutionNumbers, hasSize(NUMBER_OF_CALLS));
+  }
+
+  @Test
+  void shouldGiveTheTopUnitOfTheInstitution() {
+    var institution = randomInstitutionIdentifier();
+
+    assertThat(institution.value(), is(equalTo(institution.institutionNumber() + TOP_UNIT_SUFFIX)));
+  }
+
+  @Test
+  void shouldGiveTopUnitsOfDistinctInstitutions() {
+    var institutionNumbers = generate(() -> randomInstitutionIdentifier().institutionNumber());
 
     assertThat(institutionNumbers, hasSize(NUMBER_OF_CALLS));
   }
