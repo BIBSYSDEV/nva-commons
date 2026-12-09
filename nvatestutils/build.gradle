@@ -36,6 +36,7 @@ dependencies {
     implementation platform(libs.junit.bom)
     implementation project(":json")
     runtimeOnly libs.wiremock
+    testImplementation libs.assertj.core
     testImplementation libs.commons.validator
     testImplementation libs.junit.jupiter.params
     testImplementation project(":doi")

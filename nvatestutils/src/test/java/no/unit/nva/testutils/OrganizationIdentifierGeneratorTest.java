@@ -1,18 +1,12 @@
 package no.unit.nva.testutils;
 
-import static java.util.stream.Collectors.toSet;
 import static no.unit.nva.testutils.OrganizationIdentifierGenerator.randomInstitutionIdentifier;
 import static no.unit.nva.testutils.OrganizationIdentifierGenerator.randomOrganizationIdentifier;
 import static no.unit.nva.testutils.OrganizationIdentifierGenerator.uniqueInstitutionNumber;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.everyItem;
-import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.core.Is.is;
-import static org.hamcrest.core.IsEqual.equalTo;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-import java.util.Set;
+import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import no.unit.nva.identifiers.OrganizationIdentifier;
@@ -29,28 +23,28 @@ class OrganizationIdentifierGeneratorTest {
   void shouldGiveDistinctInstitutionNumbers() {
     var institutionNumbers = generate(OrganizationIdentifierGenerator::uniqueInstitutionNumber);
 
-    assertThat(institutionNumbers, hasSize(NUMBER_OF_CALLS));
+    assertThat(institutionNumbers).doesNotHaveDuplicates();
   }
 
   @Test
   void shouldGiveTheTopUnitOfTheInstitution() {
     var institution = randomInstitutionIdentifier();
 
-    assertThat(institution.value(), is(equalTo(institution.institutionNumber() + TOP_UNIT_SUFFIX)));
+    assertThat(institution.value()).isEqualTo(institution.institutionNumber() + TOP_UNIT_SUFFIX);
   }
 
   @Test
   void shouldGiveTopUnitsOfDistinctInstitutions() {
     var institutionNumbers = generate(() -> randomInstitutionIdentifier().institutionNumber());
 
-    assertThat(institutionNumbers, hasSize(NUMBER_OF_CALLS));
+    assertThat(institutionNumbers).doesNotHaveDuplicates();
   }
 
   @Test
   void shouldGiveOrganizationsAtDistinctInstitutions() {
     var institutionNumbers = generate(() -> randomOrganizationIdentifier().institutionNumber());
 
-    assertThat(institutionNumbers, hasSize(NUMBER_OF_CALLS));
+    assertThat(institutionNumbers).doesNotHaveDuplicates();
   }
 
   @Test
@@ -59,7 +53,7 @@ class OrganizationIdentifierGeneratorTest {
 
     var organization = randomOrganizationIdentifier(institutionNumber);
 
-    assertThat(organization.institutionNumber(), is(equalTo(institutionNumber)));
+    assertThat(organization.institutionNumber()).isEqualTo(institutionNumber);
   }
 
   @Test
@@ -68,7 +62,7 @@ class OrganizationIdentifierGeneratorTest {
 
     var organizations = generate(() -> randomOrganizationIdentifier(institutionNumber));
 
-    assertThat(organizations, hasSize(NUMBER_OF_CALLS));
+    assertThat(organizations).doesNotHaveDuplicates();
   }
 
   @Test
@@ -78,17 +72,17 @@ class OrganizationIdentifierGeneratorTest {
 
     var organizations = generate(() -> randomOrganizationIdentifier(institutionNumber));
 
-    assertThat(organizations, everyItem(is(not(equalTo(topUnit)))));
+    assertThat(organizations).doesNotContain(topUnit);
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"", "01", "abc", "185.90", "-185"})
   void shouldRefuseInstitutionNumberThatIsNotCristinNumber(String institutionNumber) {
-    assertThrows(
-        IllegalArgumentException.class, () -> randomOrganizationIdentifier(institutionNumber));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> randomOrganizationIdentifier(institutionNumber));
   }
 
-  private static <T> Set<T> generate(Supplier<T> generator) {
-    return Stream.generate(generator).limit(NUMBER_OF_CALLS).collect(toSet());
+  private static <T> List<T> generate(Supplier<T> generator) {
+    return Stream.generate(generator).limit(NUMBER_OF_CALLS).toList();
   }
 }
