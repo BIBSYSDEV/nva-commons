@@ -1,0 +1,51 @@
+package no.unit.nva.testutils;
+
+import static no.unit.nva.testutils.RandomDataGenerator.randomInteger;
+
+import java.util.concurrent.atomic.AtomicLong;
+import no.unit.nva.identifiers.OrganizationIdentifier;
+
+/**
+ * Cristin organization identifiers and institution numbers for tests. Each call gives a value that
+ * no earlier call in the JVM gave, so tests can share a database that allows one customer per
+ * institution.
+ */
+public final class OrganizationIdentifierGenerator {
+
+  /** Far above the institution numbers that tests write out by hand, such as 185 and 20754. */
+  private static final long FIRST_INSTITUTION_NUMBER = 1_000_000L;
+
+  /** Starts at 1, so a generated organization is never the top unit {@code <institution>.0.0.0}. */
+  private static final long FIRST_UNIT_NUMBER = 1L;
+
+  private static final int SUBUNIT_NUMBER_BOUND = 100;
+  private static final AtomicLong NEXT_INSTITUTION_NUMBER =
+      new AtomicLong(FIRST_INSTITUTION_NUMBER);
+  private static final AtomicLong NEXT_UNIT_NUMBER = new AtomicLong(FIRST_UNIT_NUMBER);
+
+  private OrganizationIdentifierGenerator() {}
+
+  public static String uniqueInstitutionNumber() {
+    return String.valueOf(NEXT_INSTITUTION_NUMBER.getAndIncrement());
+  }
+
+  /** An organization at an institution of its own, so that no two share an institution. */
+  public static OrganizationIdentifier randomOrganizationIdentifier() {
+    return randomOrganizationIdentifier(uniqueInstitutionNumber());
+  }
+
+  /**
+   * A new organization at the given institution, such as {@code 185.7.42.3} for {@code 185}.
+   *
+   * @throws IllegalArgumentException when the institution number is not a Cristin number
+   */
+  public static OrganizationIdentifier randomOrganizationIdentifier(String institutionNumber) {
+    return OrganizationIdentifier.fromValue(
+        "%s.%d.%d.%d"
+            .formatted(
+                institutionNumber,
+                NEXT_UNIT_NUMBER.getAndIncrement(),
+                randomInteger(SUBUNIT_NUMBER_BOUND),
+                randomInteger(SUBUNIT_NUMBER_BOUND)));
+  }
+}

@@ -23,6 +23,7 @@ dependencies {
     api project(":clients")
     api project(":core")
     api project(":eventhandlers")
+    api project(":identifiers")
     implementation libs.aws.sdk2.aws.core
     implementation libs.aws.sdk2.http.client
     implementation libs.aws.sdk2.regions
