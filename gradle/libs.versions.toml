@@ -13,6 +13,7 @@ aws-lambda-core = { strictly = '1.4.1' }
 aws-lambda-events = { strictly = '3.16.1' }
 aws-sdk2 = { strictly = '2.59.7' }
 aws-sdk2-dynamodblocal = { strictly = '3.3.2' }
+buildconfig = { require = '6.1.2' }
 com-auth0-jwks = { strictly = '0.24.2' }
 com-auth0-jwt = { strictly = '4.6.2' }
 commons-validator = { strictly = '1.11.0' }
@@ -38,6 +39,7 @@ picocontainer = { strictly = '2.16'}
 slf4j = { strictly = '2.0.20' }
 testcontainers = { strictly = '2.0.5' }
 wiremock = { strictly = '4.0.0-beta.44' }
+xjc = { require = '1.9.1' }
 zalando-problem = { strictly = '1.0.0' }
 resilience4j = { strictly = '2.4.0' }
 titanium-json-ld = { strictly = '1.7.0'}
@@ -158,4 +160,6 @@ wiremock-junit5 = { group = 'org.wiremock', name = 'wiremock-junit5', version.re
 
 [plugins]
 # IMPORTANT: Renaming or removing a plugin is a breaking change
+buildconfig = { id = 'com.github.gmazzo.buildconfig', version.ref = 'buildconfig' }
 nexus-publish = { id = 'io.github.gradle-nexus.publish-plugin', version.ref = 'nexus-publish' }
+xjc = { id = 'com.github.bjornvester.xjc', version.ref = 'xjc' }
