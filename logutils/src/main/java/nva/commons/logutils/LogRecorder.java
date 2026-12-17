@@ -7,11 +7,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
-import org.apache.logging.log4j.core.test.appender.ListAppender;
 
 /**
  * Records log events emitted during a test. This helper does not reconfigure the Log4j context: it
- * attaches a {@link ListAppender} to either a single class logger or the root logger, leaving the
+ * attaches an in-memory appender to either a single class logger or the root logger, leaving the
  * rest of the configuration untouched.
  */
 public final class LogRecorder {
@@ -19,9 +18,9 @@ public final class LogRecorder {
   private static final String ROOT_RECORDER_NAME = "RootLogRecorder";
   private static final String SPACE = " ";
 
-  private final ListAppender delegate;
+  private final RecordingAppender delegate;
 
-  private LogRecorder(ListAppender delegate) {
+  private LogRecorder(RecordingAppender delegate) {
     this.delegate = delegate;
   }
 
@@ -55,19 +54,19 @@ public final class LogRecorder {
         resolveAppender(loggerContext, loggerContext.getRootLogger(), ROOT_RECORDER_NAME));
   }
 
-  private static LogRecorder freshRecorder(ListAppender appender) {
+  private static LogRecorder freshRecorder(RecordingAppender appender) {
     appender.clear();
     return new LogRecorder(appender);
   }
 
   /** Formatted messages of all captured events, in the order they were emitted. */
   public List<String> messages() {
-    return delegate.getEvents().stream().map(LogRecorder::eventToString).toList();
+    return delegate.events().stream().map(LogRecorder::eventToString).toList();
   }
 
   /** All captured log events, in the order they were emitted. */
   public List<LogEvent> events() {
-    return delegate.getEvents();
+    return delegate.events();
   }
 
   /** Space-joined rendering of all captured messages. Thrown exception messages are appended. */
@@ -90,17 +89,17 @@ public final class LogRecorder {
     org.slf4j.LoggerFactory.getLogger(clazz);
   }
 
-  private static ListAppender resolveAppender(
+  private static RecordingAppender resolveAppender(
       LoggerContext loggerContext, Logger logger, String appenderName) {
     var appenders = loggerContext.getConfiguration().getAppenders();
-    return appenders.get(appenderName) instanceof ListAppender existingListAppender
-        ? existingListAppender
-        : getNewListAppender(loggerContext, logger, appenderName);
+    return appenders.get(appenderName) instanceof RecordingAppender existingAppender
+        ? existingAppender
+        : getNewRecordingAppender(loggerContext, logger, appenderName);
   }
 
-  private static ListAppender getNewListAppender(
+  private static RecordingAppender getNewRecordingAppender(
       LoggerContext loggerContext, Logger logger, String appenderName) {
-    var appender = new ListAppender(appenderName);
+    var appender = new RecordingAppender(appenderName);
     appender.start();
     loggerContext.getConfiguration().addLoggerAppender(logger, appender);
     return appender;
