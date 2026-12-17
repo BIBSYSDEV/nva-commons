@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   publish:
-    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/maven-central.yml@01b9e5c9380dc59c5f173a30885ec7ef6f7c894d # v2.1.0
+    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/maven-central.yml@0e771720b6ea5714c76bd076a4496a29f42f96cf # v2.1.1
     secrets:
       OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
       OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
