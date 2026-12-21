@@ -23,6 +23,12 @@ def publishedCatalog = versionCatalogs.named('libs')
 publishedCatalog.libraryAliases.each { libraryAlias ->
     dependencies.add('catalogAudit', publishedCatalog.findLibrary(libraryAlias).get())
 }
+// A plugin has no library coordinate, so its marker artifact stands in for it.
+publishedCatalog.pluginAliases.each { pluginAlias ->
+    def plugin = publishedCatalog.findPlugin(pluginAlias).get().get()
+    def markerArtifact = "${plugin.pluginId}:${plugin.pluginId}.gradle.plugin"
+    dependencies.add('catalogAudit', "${markerArtifact}:${plugin.version.requiredVersion}")
+}
 
 publishing {
     publications {
